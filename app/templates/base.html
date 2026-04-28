@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title or "Hybrid RAG Cafe Complaints" }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div>
+            <h1>Chai House Cafe</h1>
+            <p>Standalone hybrid retrieval complaint demo</p>
+        </div>
+        <nav class="topbar-actions">
+            <a class="button secondary" href="/">Home</a>
+            <a class="button" href="/chat">Customer Chat</a>
+            <a class="button secondary" href="/dashboard/complaints">Owner Dashboard</a>
+        </nav>
+    </header>
+    <main class="page">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

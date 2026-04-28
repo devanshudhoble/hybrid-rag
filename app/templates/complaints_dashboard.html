@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="stats-grid">
+    <div class="stat-card">
+        <div class="label">Total complaints</div>
+        <div class="value">{{ complaints|length }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">High priority</div>
+        <div class="value">{{ complaints|selectattr("priority", "equalto", "high")|list|length }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Open complaints</div>
+        <div class="value">{{ complaints|selectattr("status", "equalto", "open")|list|length }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Customer URL</div>
+        <div class="value"><a class="table-link" href="/chat">/chat</a></div>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Complaint Inbox</h2>
+    {% if complaints %}
+    <table class="orders-table">
+        <thead>
+            <tr>
+                <th>Ticket</th>
+                <th>Customer</th>
+                <th>Menu groups</th>
+                <th>Issue types</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for complaint in complaints %}
+            <tr>
+                <td>
+                    <a class="table-link" href="/dashboard/complaints/{{ complaint.id }}">
+                        CHC{{ "%04d"|format(complaint.id) }}
+                    </a>
+                    <div class="muted">{{ complaint.summary }}</div>
+                </td>
+                <td>{{ complaint.customer_name }}</td>
+                <td>{{ complaint.menu_groups|join(", ") or "-" }}</td>
+                <td>{{ complaint.complaint_types|join(", ") or "-" }}</td>
+                <td><span class="badge priority-{{ complaint.priority }}">{{ complaint.priority }}</span></td>
+                <td><span class="badge">{{ complaint.status }}</span></td>
+                <td>{{ complaint.created_at.strftime("%d %b %Y %H:%M") }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No complaints yet. Open <a href="/chat">/chat</a> and submit a test complaint.</p>
+    {% endif %}
+</section>
+{% endblock %}

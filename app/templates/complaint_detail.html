@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="panel">
+    <h2>Complaint CHC{{ "%04d"|format(complaint.id) }}</h2>
+    <p class="muted">Submitted {{ complaint.created_at.strftime("%d %b %Y %H:%M") }} via {{ complaint.source }}</p>
+</section>
+
+<div class="grid">
+    <section class="panel">
+        <h3>Complaint Summary</h3>
+        <ul class="detail-list">
+            <li>
+                <span class="detail-label">Customer</span>
+                <strong>{{ complaint.customer_name }}</strong>
+                <div class="muted">{{ complaint.customer_contact }}</div>
+            </li>
+            <li>
+                <span class="detail-label">Original complaint</span>
+                <div>{{ complaint.complaint_text }}</div>
+            </li>
+            <li>
+                <span class="detail-label">Summary</span>
+                <div>{{ complaint.summary }}</div>
+            </li>
+            <li>
+                <span class="detail-label">Recommended action</span>
+                <div>{{ complaint.recommended_action }}</div>
+            </li>
+        </ul>
+    </section>
+
+    <section class="panel">
+        <h3>Classification</h3>
+        <ul class="detail-list">
+            <li>
+                <span class="detail-label">Priority</span>
+                <span class="badge priority-{{ complaint.priority }}">{{ complaint.priority }}</span>
+            </li>
+            <li>
+                <span class="detail-label">Sentiment</span>
+                <div>{{ complaint.sentiment }}</div>
+            </li>
+            <li>
+                <span class="detail-label">Menu groups</span>
+                <div class="pill-row">
+                    {% for item in complaint.menu_groups %}
+                        <span class="pill">{{ item }}</span>
+                    {% endfor %}
+                </div>
+            </li>
+            <li>
+                <span class="detail-label">Item names</span>
+                <div class="pill-row">
+                    {% for item in complaint.item_names %}
+                        <span class="pill">{{ item }}</span>
+                    {% endfor %}
+                </div>
+            </li>
+            <li>
+                <span class="detail-label">Complaint types</span>
+                <div class="pill-row">
+                    {% for item in complaint.complaint_types %}
+                        <span class="pill">{{ item.replace("_", " ") }}</span>
+                    {% endfor %}
+                </div>
+            </li>
+            <li>
+                <span class="detail-label">Assigned team</span>
+                <div class="pill-row">
+                    {% for item in complaint.assigned_team %}
+                        <span class="pill">{{ item.replace("_", " ") }}</span>
+                    {% endfor %}
+                </div>
+            </li>
+        </ul>
+    </section>
+</div>
+
+<section class="panel">
+    <h3>Retrieved context</h3>
+    {% if complaint.retrieval_context %}
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th>Source</th>
+                    <th>Title</th>
+                    <th>Menu group</th>
+                    <th>Keyword score</th>
+                    <th>Semantic score</th>
+                    <th>Matched text</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in complaint.retrieval_context %}
+                <tr>
+                    <td>{{ item.source }}</td>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.menu_group or "-" }}</td>
+                    <td>{{ item.keyword_score }}</td>
+                    <td>{{ item.semantic_score }}</td>
+                    <td>{{ item.matched_text }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h3>Stored JSON</h3>
+    <pre class="pre-json">{{ complaint.result_json }}</pre>
+</section>
+{% endblock %}

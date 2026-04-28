@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-layout">
+    <section class="panel">
+        <span class="eyebrow">Customer Side</span>
+        <h2>Complaint Chat</h2>
+        <p class="muted">Tell us what went wrong with chai, maggi, bun omelette, juices, parathas, service, or billing.</p>
+        <form method="post" action="/chat" class="form-grid">
+            <div class="field">
+                <label for="customer_name">Name</label>
+                <input id="customer_name" name="customer_name" type="text" placeholder="Optional">
+            </div>
+            <div class="field">
+                <label for="customer_contact">Phone / Contact</label>
+                <input id="customer_contact" name="customer_contact" type="text" placeholder="Optional">
+            </div>
+            <div class="field full-width">
+                <label for="complaint_text">Complaint</label>
+                <textarea id="complaint_text" name="complaint_text" placeholder="Example: Paneer paratha was cold and orange juice smelled bad." required></textarea>
+            </div>
+            <div class="full-width">
+                <button class="button" type="submit">Submit complaint</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Chat Preview</h2>
+        <div class="chat-log">
+            {% if conversation %}
+                {% for message in conversation %}
+                    <div class="bubble {{ message.role }}">{{ message.text }}</div>
+                {% endfor %}
+            {% else %}
+                <div class="bubble assistant">Welcome to Chai House Cafe support. Share your complaint and we will log it for the cafe team.</div>
+            {% endif %}
+        </div>
+        {% if ticket %}
+            <p><strong>Ticket:</strong> CHC{{ "%04d"|format(ticket.id) }}</p>
+        {% endif %}
+    </section>
+</div>
+
+{% if result %}
+<section class="panel">
+    <h2>Detected Output</h2>
+    <div class="form-grid">
+        <div>
+            <span class="detail-label">Menu groups</span>
+            <div class="pill-row">
+                {% for group in result.menu_group %}
+                    <span class="pill">{{ group }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        <div>
+            <span class="detail-label">Complaint types</span>
+            <div class="pill-row">
+                {% for issue in result.complaint_type %}
+                    <span class="pill">{{ issue.replace("_", " ") }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        <div>
+            <span class="detail-label">Priority</span>
+            <span class="badge priority-{{ result.priority }}">{{ result.priority }}</span>
+        </div>
+        <div>
+            <span class="detail-label">Assigned team</span>
+            <div class="pill-row">
+                {% for team in result.assigned_team %}
+                    <span class="pill">{{ team.replace("_", " ") }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="full-width">
+            <span class="detail-label">Summary</span>
+            <p>{{ result.summary }}</p>
+        </div>
+        <div class="full-width">
+            <span class="detail-label">Recommended action</span>
+            <p>{{ result.recommended_action }}</p>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
